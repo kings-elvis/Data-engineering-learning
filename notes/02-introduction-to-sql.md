@@ -309,4 +309,117 @@ For example, if measurements are stored in a database, SQL could calculate:
 
 These operations would help transform raw sensor readings into useful information for monitoring and analysis.
 
+## 12. Practical SQL: Filtering, Aggregation and Grouping
+
+This section reinforces how SQL filters individual records, calculates aggregate values and groups related records.
+
+### 12.1 WHERE vs HAVING
+
+- `WHERE` filters individual rows before grouping.
+- `HAVING` filters groups after aggregation.
+
+Example: Find countries with populations above 20 million.
+
+```sql
+SELECT name, population
+FROM world
+WHERE population > 20000000;
+```
+
+Example: Find continents with total populations above 1 billion.
+
+```sql
+SELECT continent, SUM(population)
+FROM world
+GROUP BY continent
+HAVING SUM(population) > 1000000000;
+```
+
+### 12.2 Aggregate Functions
+
+| Function | Purpose                  |
+| -------- | ------------------------ |
+| COUNT()  | Counts records           |
+| SUM()    | Calculates a total       |
+| AVG()    | Calculates an average    |
+| MIN()    | Finds the smallest value |
+| MAX()    | Finds the largest value  |
+
+Examples:
+
+```sql
+SELECT COUNT(*)
+FROM world;
+
+SELECT SUM(population)
+FROM world
+WHERE continent = 'Africa';
+
+SELECT AVG(gdp)
+FROM world
+WHERE continent = 'Asia';
+
+SELECT MIN(population)
+FROM world;
+```
+
+### 12.3 GROUP BY
+
+`GROUP BY` combines rows with matching values into groups.
+
+Example: Count countries in each continent.
+
+```sql
+SELECT continent, COUNT(*)
+FROM world
+GROUP BY continent;
+```
+
+Example: Calculate total GDP for each continent.
+
+```sql
+SELECT continent, SUM(gdp)
+FROM world
+GROUP BY continent;
+```
+
+### 12.4 Combining WHERE, GROUP BY and HAVING
+
+These clauses can work together.
+
+Example: Find continents with more than five countries whose populations exceed 20 million.
+
+```sql
+SELECT continent, COUNT(*)
+FROM world
+WHERE population > 20000000
+GROUP BY continent
+HAVING COUNT(*) > 5;
+```
+
+Execution order:
+
+1. FROM
+2. WHERE
+3. GROUP BY
+4. HAVING
+5. SELECT
+6. ORDER BY
+
+### 12.5 Common Mistakes
+
+1. Using `HAVING` to filter individual countries instead of `WHERE`.
+2. Using `COUNT()` when the task requires adding values with `SUM()`.
+3. Forgetting `GROUP BY` when calculating results for each continent.
+4. Placing aggregate functions such as `SUM()` and `AVG()` inside `WHERE`.
+5. Forgetting to select the grouping column when it is needed to identify each result.
+
+### 12.6 Key Takeaways
+
+- Use `WHERE` for individual records.
+- Use `GROUP BY` to create groups.
+- Use `HAVING` to filter aggregated groups.
+- Choose aggregate functions according to the calculation required.
+- Always identify whether a question asks for one overall result or separate results per group.
+
 _By Elvis K_
